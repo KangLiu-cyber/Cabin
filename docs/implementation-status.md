@@ -24,9 +24,18 @@
   - `MaintenanceScheduler` 支持按周期触发 `flush/compact/ttl`。
   - `runtime::EngineRuntime` 支持后台线程持续调度维护任务。
   - `runtime::RuntimeProbe` 支持单次 tick 验证。
+- 服务生命周期：
+  - `service::EngineService` 封装 `M0Engine + EngineRuntime`，支持 `start/stop/health`。
+  - 服务对象对外暴露 `write_batch/query/stats_snapshot`，用于进程层接入。
+- SQL API 层：
+  - `api::SqlApi` 提供统一执行入口：`ApiCommand -> ApiResponse`。
+  - 支持 `SqlCommandParser` 适配你的 `sqlparse`（或闭包 `execute_sql_with`）。
+  - 已支持插入、查询、维护命令、指标与健康查询。
 - 指标：
   - `metrics::EngineStats` / `EngineStatsSnapshot`。
   - 引擎可导出写入、查询、flush、compact、ttl 的统计快照。
+  - `metrics::export_prometheus` 支持 Prometheus 文本格式导出。
+  - 服务指标增加 `cabin_service_running` gauge。
 - 存储实现：
   - `storage::memory`: InMemoryWal / InMemorySegmentStore / InMemoryIndexStore。
   - `storage::key_codec`: 主键编码。
@@ -37,10 +46,9 @@
     - `open_disk_kv(path)` 与 `M0Engine::open_fjall(config, path)`。
     - `InMemoryFjallKv` 保留为测试替身。
 - 测试：
-  - 当前共 16 条单测，全部通过。
+- 当前共 23 条单测，全部通过。
 
 ## 下一步（M1）
-1. 在服务进程中调用 `M0Engine::open(config)` 并接入配置下发（`data_path` 等）。
-2. 将 `EngineRuntime` 接入服务进程生命周期（启动/健康检查/优雅退出）。
-3. 增加指标导出接口（文本或 Prometheus 格式）。
-4. 增加崩溃恢复流程测试（异常中断后的 WAL replay 与 segment/index 一致性）。
+1. 在服务进程入口接入 `EngineService::open`（配置下发：`data_path`、维护周期等）。
+2. 增加崩溃恢复流程测试（异常中断后的 WAL replay 与 segment/index 一致性）。
+3. 将 `SqlApi` 暴露为网络 API（HTTP/gRPC），并补充背压与租户限流。

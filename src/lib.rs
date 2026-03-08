@@ -1,3 +1,4 @@
+pub mod api;
 pub mod architecture;
 pub mod config;
 pub mod engine;
@@ -6,6 +7,7 @@ pub mod lifecycle;
 pub mod metrics;
 pub mod query;
 pub mod runtime;
+pub mod service;
 pub mod storage;
 
 #[cfg(test)]
